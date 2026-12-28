@@ -6,7 +6,7 @@ The agent works on **one GitLab project** as a dedicated account. An allowed per
 
 Intake uses the agent's TODOs plus observed streams and subscribed discussions. Issue `#1` and MR `!1` have separate keys (`gitlab:issue:1`, `gitlab:mr:1`). CI changes are based on failing jobs, not pipeline IDs. Approvals and auto-merge status are facts: **a person merges every MR; the agent never merges or enables auto-merge**.
 
-The supported target is self-managed GitLab **19.2.9+ Free**, with GitLab.com as the secondary smoke target. Use Node.js 26.x, pnpm matching `package.json`, git 2.32+, stable `glab`, and DeepSeek Harness in the declared engine range. Installation/service control requires a POSIX host, Python 3.8+, tmux and a configured DSH model provider.
+The supported target is self-managed GitLab **19.2.9+ Free**, with GitLab.com as the secondary smoke target. Use Node.js 26.13.1+, pnpm matching `package.json`, git 2.32+, stable `glab`, and DeepSeek Harness in the declared engine range. Installation/service control requires a POSIX host, Python 3.8+, tmux and a configured DSH model provider.
 
 Start with [SETUP.md](SETUP.md). For a coding agent: read it and follow the setup interview with the operator. For an operator: the detailed install, env-token wrapper, local management API and troubleshooting are in [006 Deployment](docs/006-deployment.md). No published npm release is assumed: build and install a local tarball.
 
@@ -36,7 +36,7 @@ Or install the bundle straight from the GitHub repository. It commits the compil
 dsh plugin --profile superagent add "github:Santinell/dsh-gitlab-superagent#main"
 ```
 
-The repository also ships an installer that creates the profile from the shipped web template, installs the plugin and writes the profile overrides in one step. It runs `bunx @deepseek-ai/dsh@next` by default; `--dsh` or `DSH_CMD` select another command:
+The repository also ships an installer that creates the profile from the shipped web template, installs the plugin and writes the profile overrides in one step. It runs `bunx @deepseek-ai/dsh@0.4.0-rc.1` by default; `--dsh` or `DSH_CMD` select another command:
 
 ```sh
 scripts/install-dsh                 # profile superagent, port 3082, new stateDir under DSH_HOME

@@ -68,16 +68,18 @@ describe('gitlab source', () => {
   it('catches an event no TODO reported through the observed Issue stream, with its new note', async () => {
     const h = host()
     configure(h, { observeIssues: true, observeNotes: true })
-    h.store.set(KV.gitlab.stream('issues'), { since: '2026-11-15T11:59:00.000Z', started: '2026-11-15T11:59:00.000Z' })
-    const issue = issueOf({ updated_at: '2026-11-15T12:05:00Z' })
-    const note = noteOf()
+    const now = new Date().toISOString()
+    const since = new Date(Date.now() - 60_000).toISOString()
+    h.store.set(KV.gitlab.stream('issues'), { since, started: since })
+    const issue = issueOf({ created_at: now, updated_at: now })
+    const note = noteOf({ created_at: now, updated_at: now })
     api({ todos: [], issues: [issue], 'issues/7/notes': [note] })
     await pollRound(h)
     expect(h.receive.mock.calls.map(([trigger]) => trigger.text)).toEqual([
       'Fix the margin\n\n@agent please fix',
       'please look',
     ])
-    expect(h.store.get(KV.gitlab.stream('issues'))).toMatchObject({ since: expect.any(String), started: '2026-11-15T11:59:00.000Z' })
+    expect(h.store.get(KV.gitlab.stream('issues'))).toMatchObject({ since: expect.any(String), started: since })
     h.store.close()
   })
   it('reads a subscribed Thread since its checkpoint without a new mention, skipping the agent\'s own notes', async () => {
@@ -315,16 +317,17 @@ describe('P5 CI and independent polling', () => {
     h.store.tickets.save(ticketOf())
     h.store.tickets.save(ticketOf({ id: 't2', execution: execution('second') }))
     configure(h, { observeNotes: true })
-    const since = '2026-11-15T11:00:00Z'
+    const now = new Date().toISOString()
+    const since = new Date(Date.now() - 60_000).toISOString()
     h.store.set(KV.gitlab.stream('issues'), { since, started: since })
     const goodMr = { ...mrFixture, iid: 4, source_branch: 'agent/second', author: { username: 'agent' } }
     let fail = true
     api({ todos: [], merge_requests: [{ ...mrFixture, iid: 3, source_branch: 'agent/fix-margin', author: { username: 'agent' } }, goodMr],
       'merge_requests/3': () => fail ? new CliError('EOF', 503) : { ...goodMr, iid: 3, source_branch: 'agent/fix-margin' },
       'merge_requests/4': goodMr, 'pipelines/1180/jobs': jobsFixture,
-      issues: [issueOf(), issueOf({ iid: 8 })],
-      'issues/7/notes': () => fail ? new CliError('Forbidden', 403) : [noteOf()],
-      'issues/8/notes': [noteOf({ id: 9002, body: 'independent' })] })
+      issues: [issueOf({ created_at: now, updated_at: now }), issueOf({ iid: 8, created_at: now, updated_at: now })],
+      'issues/7/notes': () => fail ? new CliError('Forbidden', 403) : [noteOf({ created_at: now, updated_at: now })],
+      'issues/8/notes': [noteOf({ id: 9002, body: 'independent', created_at: now, updated_at: now })] })
     try {
       await expect(pollRound(h)).rejects.toThrow('GitLab reads failed')
       expect(h.store.tickets.get('t2')!.follows).toContainEqual({ thread: 'gitlab:mr:4', own: true })

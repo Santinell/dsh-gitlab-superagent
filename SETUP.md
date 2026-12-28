@@ -16,7 +16,7 @@ python3 --version
 dsh --version
 ```
 
-Require Node 26.x, pnpm as declared in `package.json`, git 2.32+, stable glab, Python 3.8+, tmux, a POSIX host and DSH in `engines.dsh`. Read the installed DSH CLI's help before applying profile/plugin commands if its version differs from the pinned example. A configured model provider is also required. Do not print credentials or operator authentication status.
+Require Node 26.13.1+, pnpm as declared in `package.json`, git 2.32+, stable glab, Python 3.8+, tmux, a POSIX host and DSH in `engines.dsh`. Read the installed DSH CLI's help before applying profile/plugin commands if its version differs from the pinned example. A configured model provider is also required. Do not print credentials or operator authentication status.
 
 Ask in this order:
 

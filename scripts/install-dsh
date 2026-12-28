@@ -9,7 +9,7 @@ profile=${DSH_PROFILE:-superagent}
 port=${DSH_PORT:-3082}
 ref=${DSH_REF:-main}
 state_dir=${DSH_STATE_DIR:-}
-dsh_cmd=${DSH_CMD:-'bunx @deepseek-ai/dsh@next'}
+dsh_cmd=${DSH_CMD:-'bunx @deepseek-ai/dsh@0.4.0-rc.1'}
 recreate='0'
 force_patch='0'
 dry_run='0'
@@ -28,7 +28,7 @@ Options:
   --port PORT       Web UI port written to the profile overrides (default: 3082)
   --state-dir PATH  New absolute stateDir (default: <DSH_HOME>/state/<profile>-gitlab)
   --ref REF         Git ref of the plugin repository (default: main)
-  --dsh CMD         DSH command (default: bunx @deepseek-ai/dsh@next)
+  --dsh CMD         DSH command (default: bunx @deepseek-ai/dsh@0.4.0-rc.1)
   --recreate        Replace an existing profile from the web template (discards its config and patch)
   --force-patch     Overwrite cordis.patch.yml even when it already has custom entries
   --dry-run         Print the planned commands without running them
@@ -82,7 +82,7 @@ esac
 profile_dir="$dsh_home/profiles/$profile"
 patch_file="$profile_dir/cordis.patch.yml"
 
-# The DSH command may be a single word or a fixed prefix such as "bunx @deepseek-ai/dsh@next".
+# The DSH command may be a single word or a fixed prefix such as "bunx @deepseek-ai/dsh@0.4.0-rc.1".
 run_dsh() { $dsh_cmd "$@"; }
 run_plan() {
   if [ "$dry_run" = '1' ]; then say "+ $*"; else "$@"; fi

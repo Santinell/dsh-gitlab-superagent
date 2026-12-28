@@ -4,8 +4,8 @@ Install and operate the GitLab fork using the concepts in [001 Domain model](001
 
 ## Prerequisites and scope
 
-- POSIX host with Node.js 26.x, pnpm matching `package.json`, git 2.32+, Python 3.8+, tmux, curl and jq. Install git-lfs if the target uses LFS.
-- DeepSeek Harness within `engines.dsh` (`0.2.2-rc.3` is the pinned local example), with a working model provider. Keep its web profile separate from your personal profile.
+- POSIX host with Node.js 26.13.1+, pnpm matching `package.json`, git 2.32+, Python 3.8+, tmux, curl and jq. Install git-lfs if the target uses LFS.
+- DeepSeek Harness within `engines.dsh` (`0.4.0-rc.1` is the pinned local example), with a working model provider. Keep its web profile separate from your personal profile.
 - Stable `glab`; self-managed GitLab **19.2.9+ Free** is the primary target, GitLab.com the secondary smoke target. Verify server version yourself: startup validates account/project access, not the server version.
 - One project, canonical `path_with_namespace` (nested groups supported), and a dedicated agent account with **Maintainer** access. PAT scopes: **api + write_repository**. Protect the default branch against agent pushes; choose permitted work-branch names whose final segment is the Ticket name.
 - A NEW absolute stateDir. An upstream GitHub stateDir, including schema 11, is refused before writable startup; there is no supported migration. Feishu is not an installed Source.
@@ -51,14 +51,14 @@ pnpm check
 pnpm pack --pack-destination .artifacts
 ```
 
-For the current version the output is `.artifacts/dsh-gitlab-superagent-0.1.0.tgz`. The tarball includes compiled entries, prompts, the GitLab skill, locales, patch, this guide, SETUP, examples, the service script and the `glab-agent` wrapper. It excludes tests and fixtures. No npm publication is assumed.
+For the current version the output is `.artifacts/dsh-gitlab-superagent-0.1.2.tgz`. The tarball includes compiled entries, prompts, the GitLab skill, locales, patch, this guide, SETUP, examples, the service script and the `glab-agent` wrapper. It excludes tests and fixtures. No npm publication is assumed.
 
 For a new installation only:
 
 ```sh
-npm install -g @deepseek-ai/dsh@0.2.2-rc.3
+npm install -g @deepseek-ai/dsh@0.4.0-rc.1
 dsh superagent --from-default-profile web --dump-config > /dev/null
-dsh plugin --profile superagent add "$PWD/.artifacts/dsh-gitlab-superagent-0.1.0.tgz"
+dsh plugin --profile superagent add "$PWD/.artifacts/dsh-gitlab-superagent-0.1.2.tgz"
 ```
 
 The DSH profile lives under `${DSH_HOME:-$HOME/.dsh}/profiles/superagent`. Check `dsh plugin --help` if using a different DSH version. For checkout development, `dsh plugin --profile superagent add "link:$PWD"` loads the checkout instead. Do not run profile creation on an existing profile: it replaces its configuration and patch.
@@ -71,13 +71,13 @@ dsh plugin --profile superagent add "github:Santinell/dsh-gitlab-superagent#main
 
 Run `pnpm build` and commit `lib/` with every source change that affects the package; an installed git revision serves exactly the committed `lib/`.
 
-[`scripts/install-dsh`](../scripts/install-dsh) wraps the steps above in one command: it creates the profile from the web template when it is missing, installs the plugin, and writes `stateDir` and `webserver.port` into the profile patch. It leaves a hand-written patch untouched unless you pass `--force-patch`, and it refuses a profile that exists without the web app bundle unless you pass `--recreate`. It runs `bunx @deepseek-ai/dsh@next` by default.
+[`scripts/install-dsh`](../scripts/install-dsh) wraps the steps above in one command: it creates the profile from the web template when it is missing, installs the plugin, and writes `stateDir` and `webserver.port` into the profile patch. It leaves a hand-written patch untouched unless you pass `--force-patch`, and it refuses a profile that exists without the web app bundle unless you pass `--recreate`. It runs `bunx @deepseek-ai/dsh@0.4.0-rc.1` by default.
 
 ```sh
 scripts/install-dsh
 DSH_PORT=3080 DSH_PROFILE=superagent scripts/install-dsh   # environment overrides
 scripts/install-dsh --ref <tag-or-commit>                   # reproducible install
-scripts/install-dsh --dsh "bunx @deepseek-ai/dsh@next"      # explicit DSH command
+scripts/install-dsh --dsh "bunx @deepseek-ai/dsh@0.4.0-rc.1" # explicit DSH command
 ```
 
 Every flag has an environment equivalent, and a flag wins: `DSH_PROFILE`, `DSH_PORT`, `DSH_STATE_DIR`, `DSH_REF`, `DSH_CMD`, `DSH_RECREATE`, `DSH_FORCE_PATCH`, `DSH_DRY_RUN` (set to `1` to enable). `DSH_HOME` selects the profile root. When piping the script into `sh`, set the variables on `sh`, not on `curl`.

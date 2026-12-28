@@ -229,14 +229,15 @@ it('runs the example env-token wrapper against absolute real glab despite a work
   await expect(exec(wrapper, [], { env, timeout: 3000 })).rejects.toMatchObject({ code: 1 })
 })
 
-it('installs the documented wrapper on a fresh HOME without a pre-existing local bin directory', async () => {
+it('creates the documented agent config directory and token file on a fresh HOME', async () => {
   const home = join(dir, 'fresh home')
   mkdirSync(home)
   const guide = readFileSync(new URL('../docs/006-deployment.md', import.meta.url), 'utf8')
   const recipe = guide.slice(guide.indexOf('## Agent wrapper and token file')).match(/```sh\n([\s\S]*?)```/)![1]!
   await exec('sh', ['-eu', '-c', recipe], { cwd: new URL('../', import.meta.url), env: { ...process.env, HOME: home }, timeout: 3000 })
-  expect(statSync(join(home, '.local/bin')).isDirectory()).toBe(true)
-  expect(statSync(join(home, '.config/glab-agent')).mode & 0o777).toBe(0o700)
-  expect(statSync(join(home, '.local/bin/glab-agent')).mode & 0o777).toBe(0o700)
-  expect(readFileSync(join(home, '.local/bin/glab-agent'), 'utf8')).toBe(readFileSync(new URL('../examples/glab-agent.sh', import.meta.url), 'utf8'))
+  const config = join(home, '.config/glab-agent')
+  expect(statSync(config).isDirectory()).toBe(true)
+  expect(statSync(config).mode & 0o777).toBe(0o700)
+  expect(statSync(join(config, 'token')).mode & 0o777).toBe(0o600)
+  expect(readFileSync(join(config, 'token'), 'utf8')).toBe('<agent-pat>')
 })

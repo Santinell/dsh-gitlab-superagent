@@ -10,17 +10,18 @@ interface Row { id?: string; name: string; disabled?: unknown; config?: Record<s
 async function patched(profile = false): Promise<Row[]> {
   const cordis = createRequire(createRequire(import.meta.url).resolve('@deepseek-ai/cordis/package.json'))
   const include = cordis.resolve('@deepseek-ai/cordis-plugin-include')
-  const { entryListSchema, applyEntryPatches } = await import(include) as {
-    entryListSchema: unknown; applyEntryPatches(data: Row[], patches: unknown[], warn: (message: string) => void): Row[] }
-  const yaml = await import(createRequire(include).resolve('js-yaml')) as { load(text: string, options: { schema: unknown }): unknown }
-  const patches = yaml.load(readFileSync(join(import.meta.dirname, '..', 'cordis.patch.yml'), 'utf8'), { schema: entryListSchema }) as unknown[]
+  const { parseEntryYaml, applyEntryPatches } = await import(include) as {
+    parseEntryYaml(text: string): unknown
+    applyEntryPatches(data: Row[], patches: unknown[], warn: (format: string, ...args: unknown[]) => void): { data: Row[] } }
+  const patches = parseEntryYaml(readFileSync(join(import.meta.dirname, '..', 'cordis.patch.yml'), 'utf8')) as unknown[]
   const warnings: string[] = []
-  const rows = applyEntryPatches([], patches, message => { warnings.push(message) })
+  const rows = applyEntryPatches([], patches, (format, ...args) => { warnings.push(args.length ? `${format}: ${args.join(' ')}` : format) }).data
   expect(warnings).toEqual([])
   if (profile) {
-    const overrides = yaml.load(readFileSync(join(import.meta.dirname, '..', 'examples/profile.cordis.patch.yml'), 'utf8')
-      .replace('<absolute-new-state-directory>', '/tmp/new-gitlab-state'), { schema: entryListSchema }) as unknown[]
-    const applied = applyEntryPatches([{ id: 'webserver', name: '@deepseek-ai/dsh-host-webserver' }, ...rows], overrides, message => { warnings.push(message) })
+    const overrides = parseEntryYaml(readFileSync(join(import.meta.dirname, '..', 'examples/profile.cordis.patch.yml'), 'utf8')
+      .replace('<absolute-new-state-directory>', '/tmp/new-gitlab-state')) as unknown[]
+    const applied = applyEntryPatches([{ id: 'webserver', name: '@deepseek-ai/dsh-host-webserver' }, ...rows], overrides,
+      (format, ...args) => { warnings.push(args.length ? `${format}: ${args.join(' ')}` : format) }).data
     expect(warnings).toEqual([])
     return applied
   }
